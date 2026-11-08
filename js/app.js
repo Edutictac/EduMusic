@@ -36,6 +36,7 @@ function ensureSwFooter() {
         <a href="https://edutictac.es/" data-i18n="footer.home">Inici</a>
         <a data-about-link data-i18n="footer.about" href="#">Sobre EduMúsic</a>
         <a href="https://edutictac.es/privacitat.html" data-i18n="footer.privacy">Privacitat</a>
+        <a href="https://edutictac.es/galetes.html" data-i18n="footer.cookies">Galetes</a>
         <a href="https://github.com/Edutictac/EduMusic" data-i18n="footer.source">Codi font</a>
         <a href="https://github.com/Edutictac/EduMusic/blob/main/LICENSE">MIT</a>
       </div>
@@ -239,6 +240,7 @@ function ensureSwFooter() {
       'game.back': 'Volver al inicio',
       'footer.home': 'Inicio',
       'footer.privacy': 'Privacidad',
+      'footer.cookies': 'Cookies',
       'footer.source': 'Código fuente',
       'footer.about': 'Sobre EduMúsic'
     },
@@ -257,6 +259,7 @@ function ensureSwFooter() {
       'game.back': "Torna a l'inici",
       'footer.home': 'Inici',
       'footer.privacy': 'Privacitat',
+      'footer.cookies': 'Galetes',
       'footer.source': 'Codi font',
       'footer.about': 'Sobre EduMúsic'
     },
@@ -275,6 +278,7 @@ function ensureSwFooter() {
       'game.back': 'Back to home',
       'footer.home': 'Home',
       'footer.privacy': 'Privacy',
+      'footer.cookies': 'Cookies',
       'footer.source': 'Source code',
       'footer.about': 'About EduMúsic'
     }
