@@ -36,7 +36,7 @@ define(['propertyParser'], function (propertyParser) {
                 };
                 req([(document.location.protocol === 'https:'? 'https' : 'http') +'://ajax.googleapis.com/ajax/libs/webfont/1.5/webfont.js'], function(){
                     WebFont.load(data);
-                });
+                }, onLoad.error);
             }
         }
 
