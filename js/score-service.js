@@ -304,16 +304,11 @@
       if (!Number.isFinite(numeric) || numeric < this.options.showSaveAt) {
         return false;
       }
-      if (!this.service || typeof this.service.projectEntry !== 'function') {
+      if (!this.service || typeof this.service.qualifies !== 'function') {
         return true;
       }
       try {
-        const projection = this.service.projectEntry(this, {
-          name: DEFAULT_INITIALS,
-          score: numeric,
-          ts: new Date().toISOString(),
-        }, { persist: false });
-        return !!(projection && projection.included);
+        return this.service.qualifies(this, numeric);
       } catch (_) {
         return true;
       }
@@ -588,17 +583,24 @@
       
       // Return true if score qualifies for ANY board (all-time OR weekly)
       for (const board of boards) {
-        const projection = this.projectEntry(board, {
-          name: DEFAULT_INITIALS,
-          score,
-          ts: new Date().toISOString(),
-        }, { persist: false });
-        if (projection.included) {
-          return true;
-        }
+        if (this.qualifies(board, score)) return true;
       }
       
       return false;
+    },
+
+    // ¿Cabe esta puntuación en la tabla? Aún no sabemos las iniciales, así que no se
+    // deduplica por nombre: una marca previa de "AAA" no debe impedir guardar.
+    qualifies(board, score) {
+      const numeric = Number(score);
+      const { maxEntries, showSaveAt } = board.options;
+      const threshold = typeof showSaveAt === 'number' ? showSaveAt : 1;
+      if (!Number.isFinite(numeric) || numeric < threshold) return false;
+      const cap = maxEntries > 0 ? maxEntries : DEFAULT_MAX_ENTRIES;
+      const top = dedupeByInitialsSorted(
+        this.loadLocal(board, board.options.period || 'all-time').sort(sortByScoreThenTs),
+      );
+      return top.length < cap || numeric > (Number(top[cap - 1].score) || 0);
     },
 
     projectEntry(board, entry, { persist = false } = {}) {
