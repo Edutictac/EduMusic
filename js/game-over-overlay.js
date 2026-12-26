@@ -125,10 +125,10 @@
 
     nodes.saveBtn.addEventListener('click', () => attemptSave());
     nodes.retryBtn.addEventListener('click', () => {
+      // hide() borra state.options: hay que leer onRetry antes.
+      const onRetry = state.options && state.options.onRetry;
       hide();
-      if (state.options && typeof state.options.onRetry === 'function') {
-        state.options.onRetry();
-      }
+      if (typeof onRetry === 'function') onRetry();
     });
     nodes.skipBtn.addEventListener('click', () => hide());
 

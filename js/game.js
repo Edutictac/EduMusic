@@ -542,7 +542,7 @@
       window.GameOverOverlay.show({
         gameId: rankKey,
         score: state.score,
-        onRetry: () => resetGame(),
+        onRetry: () => { resetGame(); startGame(); },
       });
       return;
     }
