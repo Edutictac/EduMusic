@@ -33,6 +33,21 @@ Abre `index.html` en tu navegador. Para instalar como PWA, accede desde un servi
 ---
 Este archivo se actualizará conforme se agreguen nuevas actividades y funcionalidades.
 
+## Pruebas
+
+La web no necesita compilación ni dependencias; `package.json` solo sirve para las pruebas.
+
+```bash
+npm install                     # la primera vez
+npx playwright install chromium # la primera vez
+npm run test:unit               # traducciones, ranking y lógica de EduMario
+npm run test:e2e                # todas las páginas, juegos y modo sin conexión
+```
+
+Las pruebas simulan la API del ranking y bloquean la red externa: no tocan producción.
+Al desplegar no hace falta subir `tests/`, `node_modules/`, `package*.json` ni
+`playwright.config.mjs`.
+
 ## Ranking autoalojado (API REST + SQLite)
 
 El ranking usa `localStorage` por defecto para que cada dispositivo mantenga sus
