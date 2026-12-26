@@ -14,6 +14,11 @@ const ASSETS = [
   'index.html',
   'offline.html',
   'css/style.css',
+  'css/edutictac-footer.css',
+  'css/memory.css',
+  'css/compas.css',
+  'css/melody.css',
+  'css/rhythm.css',
   'css/piano.css',
   'css/rhythm-dictation.css',
   'css/melody-dictation.css',
@@ -30,6 +35,8 @@ const ASSETS = [
   'js/audio-settings.js',
   'js/index-tags.js',
   'js/i18n/index.js',
+  'js/i18n/about.js',
+  'js/i18n/instruments.js',
   'js/i18n/gamehub.js',
   'js/i18n/jclic.js',
   'js/i18n/memory.js',
@@ -63,6 +70,10 @@ const ASSETS = [
   'html/solmiladore.html',
   'html/solmiladorefa.html',
   'html/todas.html',
+  'html/dofa.html',
+  'html/instruments.html',
+  'html/about.html',
+  'html/jclic.html',
   'html/memory.html',
   'html/compas.html',
   'html/cajaritmos.html',
@@ -93,6 +104,8 @@ const ASSETS = [
   'js/timbre-dictation.js',
   'js/melo-rhythm-dictation.js',
   'js/score-service.js',
+  'js/score-service.js?v=2',
+  'js/instruments.js',
   'js/pitch-direction.js',
   'js/pitch-height.js',
   'js/duration-choice.js',
@@ -252,12 +265,12 @@ self.addEventListener('fetch', event => {
           return offline || fetch(request);
         }
       }
-      try {
-        return await staleWhileRevalidate(request);
-      } catch {
-        const offline = await caches.match(OFFLINE_URL);
-        return offline || Response.error();
-      }
+      // Sin red ni copia, staleWhileRevalidate devuelve un error de red (no lanza excepción).
+      const response = await staleWhileRevalidate(request);
+      if (response.type !== 'error') return response;
+      return (await caches.match(request, { ignoreSearch: true }))
+        || (await caches.match(OFFLINE_URL))
+        || response;
     })());
     return;
   }
