@@ -682,7 +682,7 @@
   }
 
   function handleKeydown(event) {
-    if (!state.active) return;
+    if (!state.active || event.ctrlKey || event.metaKey || event.altKey) return;
     const letter = (event.key || '').toUpperCase();
     if (!keyboardButtons.has(letter)) return;
     event.preventDefault();
