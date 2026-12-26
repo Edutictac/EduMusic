@@ -198,10 +198,11 @@ function ensureSwFooter() {
           }
         });
 
-        try { reg.update(); } catch (_) {}
+        const checkUpdate = () => reg.update().catch(() => {}); // sin conexión falla
+        checkUpdate();
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            try { reg.update(); } catch (_) {}
+            checkUpdate();
           }
         });
       } catch (e) {
