@@ -329,45 +329,18 @@ class EduMarioScene extends Phaser.Scene {
         const refreshScale = () => {
             if (scale && typeof scale.refresh === 'function') {
                 scale.refresh();
-        
-        this.helpToggle = this.add.text(GAME_WIDTH - 20, 64, this.t('help.toggle'), {
-            fontSize: '18px',
-            color: '#0f172a',
-            backgroundColor: 'rgba(255,255,255,0.85)',
-            padding: { left: 8, right: 8, top: 4, bottom: 4 }
-        }).setOrigin(1, 0).setInteractive({ useHandCursor: true });
-        this.helpToggle.setDepth(12).setScrollFactor(0);
-        
-        const helpWidth = 300;
-        const helpHeight = 120;
-        const helpX = GAME_WIDTH - helpWidth - 20;
-        const helpY = 92;
-        const helpBg = this.add.rectangle(helpX, helpY, helpWidth, helpHeight, 0xffffff, 0.95)
-            .setOrigin(0, 0)
-            .setStrokeStyle(1, 0x94a3b8, 0.9)
-            .setScrollFactor(0);
-        const helpText = `${this.t('help.title')}\n${this.t('help.body')}`;
-        const helpLabel = this.add.text(helpX + 10, helpY + 8, helpText, {
-            fontSize: '12px',
-            color: '#0f172a',
-            wordWrap: { width: helpWidth - 20 }
-        }).setScrollFactor(0);
-        this.helpPanel = this.add.container(0, 0, [helpBg, helpLabel]);
-        this.helpPanel.setDepth(11).setScrollFactor(0);
-        this.helpPanel.setVisible(false);
-        
-        this.helpToggle.on('pointerdown', () => {
-            if (this.helpPanel) {
-                this.helpPanel.setVisible(!this.helpPanel.visible);
-            }
-        });
             }
         };
 
+        const onOrientationChange = () => setTimeout(refreshScale, 250);
         window.addEventListener('resize', refreshScale, { passive: true });
-        window.addEventListener('orientationchange', () => {
-            setTimeout(refreshScale, 250);
-        }, { passive: true });
+        window.addEventListener('orientationchange', onOrientationChange, { passive: true });
+
+        // Scene.restart() vuelve a pasar por aquí: sin esto los listeners se acumulan.
+        this.events.once('shutdown', () => {
+            window.removeEventListener('resize', refreshScale);
+            window.removeEventListener('orientationchange', onOrientationChange);
+        });
     }
 
     async syncRemoteRankingsInBackground() {
