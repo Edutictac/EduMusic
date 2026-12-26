@@ -24,6 +24,11 @@ test('EduMario: escuchar, misión, nota nueva, guardar y reiniciar', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('lang', 'ca');
   expect(await read(page, (s) => s.missionText.text)).toBe('Missió: encerta Sol (0/3)');
 
+  // Quedarse de pie sobre la tecla acertada no es un nuevo intento.
+  await hitTarget(page);
+  await page.waitForTimeout(800);
+  expect(await read(page, (s) => [s.attempts, s.comboStreak])).toEqual([0, 1]);
+
   await page.keyboard.press('e');
   expect(await read(page, (s) => s.nextListenAt > s.time.now)).toBe(true);
 

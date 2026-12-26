@@ -81,6 +81,9 @@ const MISSIONS_LOOP_FROM = 1;
 
 const LISTEN_COOLDOWN_MS = 1500; // «Escuchar objetivo»: espera entre pulsaciones
 
+// Contactos más seguidos que esto son el mismo: el personaje sigue de pie en la tecla.
+const KEY_CONTACT_GAP_MS = 150;
+
 const PIANO_KEY_SOUND_COOLDOWN_MS = 140;
 // key05.ogg = Do grave. Mapeo diatónico (Do..Fa↑) sobre un piano cromático.
 const PIANO_SAMPLE_NUMBERS_BY_NOTE_INDEX = [5, 7, 9, 10, 12, 14, 16, 17, 19, 21, 22];
@@ -1916,10 +1919,16 @@ class EduMarioScene extends Phaser.Scene {
     }
 
     handleKeyHit(player, key) {
+        const now = this.time.now;
+        const lastContact = key.getData('lastContactAt') ?? -Infinity;
+        key.setData('lastContactAt', now);
+        if (now - lastContact < KEY_CONTACT_GAP_MS) {
+            return;
+        }
+
         // Sonido de la tecla siempre que se toque (con cooldown para evitar spam).
         this.playPianoKeyForSprite(key);
 
-        const now = this.time.now;
         if (now < this.keyResolveLockUntil) {
             return;
         }
