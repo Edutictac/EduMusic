@@ -201,6 +201,7 @@
     if (!state.running || !state.current) return;
     if (kind === 'TITI' && !state.includeTiti) return;
     const seq = state.current;
+    if (state.stepIndex >= seq.length) return; // patrón ya resuelto: espera al siguiente
     const expect = seq[state.stepIndex];
     if (kind === expect) {
       state.stepIndex += 1;
