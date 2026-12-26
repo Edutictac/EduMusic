@@ -43,7 +43,9 @@
                     audiochannels[a]['finished'] = thistime.getTime() + s.duration * 1000;
                     audiochannels[a]['channel'].src = s.src;
                     audiochannels[a]['channel'].load();
-                    audiochannels[a]['channel'].play();
+                    var playing = audiochannels[a]['channel'].play();
+                    // El navegador puede negar el sonido hasta el primer toque.
+                    if (playing && playing.catch) playing.catch(function() {});
                     break;
                 }
             }
