@@ -1,7 +1,7 @@
 (() => {
   const payload = {
     es: {
-      'game.instruments.title': 'Familias de instrusmentos',
+      'game.instruments.title': 'Familias de instrumentos',
       'game.instruments.instructions': 'Identifica rápidamente a qué familia pertenece cada instrumento para familiarizarte con la orquesta.',
       'game.instruments.prompt': '¿A qué familia pertenece?',
       'game.instruments.family.cuerdas': 'Cuerdas',
@@ -26,7 +26,7 @@
     },
     val: {
       'game.instruments.title': 'Famílies instrumentals',
-      'game.instruments.instructions': 'Identifica ràpidament a quina família pertany cada instrument per familiaritzar-te amb l’orquestra.',
+      'game.instruments.instructions': 'Identifica ràpidament a quina família pertany cada instrument per a familiaritzar-te amb l’orquestra.',
       'game.instruments.prompt': 'A quina família pertany?',
       'game.instruments.family.cuerdas': 'Cordes',
       'game.instruments.family.viento_madera': 'Vent fusta',
@@ -42,7 +42,7 @@
       'game.instruments.sound_button': 'Escolta el so',
       'game.instruments.lives_label': 'Vides',
       'game.instruments.gameover.title': 'Joc acabat',
-      'game.instruments.gameover.message': 'Has perdut totes les vides. La teua millor ratxa ha estat',
+      'game.instruments.gameover.message': 'Has perdut totes les vides. La teua millor ratxa ha sigut',
       'game.instruments.button.restart': 'Reiniciar joc',
       'game.instruments.button.next': 'Siguiente instrument',
       'game.instruments.feedback.correct': 'Perfecte! Continua així.',

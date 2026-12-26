@@ -55,7 +55,7 @@
       'quiz.summary.score': 'Puntuació final: %{score} pts',
       'quiz.summary.correct': 'Respostes correctes: %{count} / %{total}',
       'quiz.errors.no_questions': 'No hi ha preguntes disponibles per a este nivell.',
-      'quiz.overlay.subtitle': 'Partida completada. Guarda la puntuació per aparèixer al rànquing.',
+      'quiz.overlay.subtitle': 'Partida completada. Guarda la puntuació per a aparéixer al rànquing.',
       'quiz.rank.title': 'Rànquing de Quiz Musical'
     },
     en: {

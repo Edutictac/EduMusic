@@ -45,7 +45,7 @@
       'gamehub.solmiladore.desc': 'Afig el RE agut al repte i reforça la lectura en el pentagrama.',
       'gamehub.solmiladore.small': 'Cinc notes · Línies i espais addicionals',
       'gamehub.solmiladorefa.title': 'Sol, Mi, La, Do, Re i Fa',
-      'gamehub.solmiladorefa.desc': 'Inclou el FA per treballar tot el grau i consolidar la lectura.',
+      'gamehub.solmiladorefa.desc': 'Inclou el FA per a treballar tot el grau i consolidar la lectura.',
       'gamehub.solmiladorefa.small': 'Sis notes · Escala ascendent ampliada',
       'gamehub.allnotes.title': 'De DO a DO\'',
       'gamehub.allnotes.desc': 'Atrapa l\'escala ampliada des del DO greu fins al DO\'.',

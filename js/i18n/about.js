@@ -32,7 +32,7 @@
       'about.mission.title': 'Missió del projecte',
       'about.mission.body': 'EduMúsic agrupa minijocs, dictats i reptes auditivos pensats per a Primària i Secundària. L’objectiu és oferir experiències ràpides de preparar, compatibles amb pantalles tàctils i que funcionen fins i tot sense connexió gràcies al mode PWA.',
       'about.mission.item1': 'Activitats categorizades per destreses (ritme, melodia, dictat, memòria...).',
-      'about.mission.item2': 'Rànquings i seguiment local per dinamitzar l’aprenentatge en grup.',
+      'about.mission.item2': 'Rànquings i seguiment local per a dinamitzar l’aprenentatge en grup.',
       'about.mission.item3': 'Continguts multilingües (valencià, castellà i anglès) amb selector integrat.',
       'about.mission.item4': 'Disseny accessible per a pissarres digitals i tauletes.',
       'about.author.title': 'Qui està darrere',

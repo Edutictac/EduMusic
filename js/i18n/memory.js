@@ -31,7 +31,7 @@
     },
     val: {
       'memory.title': 'Memory d\'Instruments',
-      'memory.subtitle': 'Esbós interactiu: gira les cartes per descobrir instruments i emparellar el timbre amb la seua imatge.',
+      'memory.subtitle': 'Esbós interactiu: gira les cartes per a descobrir instruments i emparellar el timbre amb la seua imatge.',
       'memory.controls.start': 'Comença partida',
       'memory.controls.reset': 'Reinicia',
       'memory.controls.audio': 'Reprodueix sons en descobrir cartes',

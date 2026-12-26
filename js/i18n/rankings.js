@@ -17,7 +17,7 @@
       'rankings.solmiladorefa': 'Sol, Mi, La, Do, Re y Fa',
       'rankings.allnotes': "De DO a DO'",
       'rankings.fullstaff': "De DO a FA'",
-      'rankings.instrumentfamilies': 'Familias de instrusmentos',
+      'rankings.instrumentfamilies': 'Familias de instrumentos',
       'rankings.timbre_dictation': 'Dictado de timbre',
       'rankings.pitch_direction': 'Dirección del sonido',
       'rankings.rhythm': 'Ritmo: TA, SU y TITI',

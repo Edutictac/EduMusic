@@ -11,7 +11,7 @@
       family: 'cuerdas',
       name: { es: 'Violín', val: 'Violí', en: 'Violin' },
       info: {
-        es: 'Cordas frotadas en el registro agudo',
+        es: 'Cuerdas frotadas en el registro agudo',
         val: 'Cordes fregades en el registre agut',
         en: 'Bowed strings in the high register'
       },
@@ -23,7 +23,7 @@
       family: 'cuerdas',
       name: { es: 'Viola', val: 'Viola', en: 'Viola' },
       info: {
-        es: 'Cordas frotadas con sonoridad más cálida',
+        es: 'Cuerdas frotadas con sonoridad más cálida',
         val: 'Cordes fregades amb sonoritat més càlida',
         en: 'Bowed strings with a warm sound'
       },
@@ -32,11 +32,11 @@
     {
       id: 'violoncello',
       family: 'cuerdas',
-      name: { es: 'Violoncello', val: 'Violoncel', en: 'Cello' },
+      name: { es: 'Violonchelo', val: 'Violoncel', en: 'Cello' },
       info: {
-        es: 'Cordas graves con el arquet de pie',
-        val: 'Cordes greus amb l’arquet a terra',
-        en: 'Low bowed strings with the bow on the floor'
+        es: 'Cuerdas graves que se tocan con arco, con el instrumento apoyado en el suelo',
+        val: 'Cordes greus que es toquen amb arquet, amb l’instrument recolzat en terra',
+        en: 'Low bowed strings, played with the instrument resting on the floor'
       },
       imagePath: '../assets/image/orquesta/violonchelo.jpg',
       audioPath: '../assets/audio/cello.mp3'
@@ -67,7 +67,7 @@
     {
       id: 'clarinete',
       family: 'viento_madera',
-      name: { es: 'Clarinete', val: 'Clarinete', en: 'Clarinet' },
+      name: { es: 'Clarinete', val: 'Clarinet', en: 'Clarinet' },
       info: {
         es: 'Boquilla con lengüeta simple y cuerpo cilíndrico',
         val: 'Boquilla amb canya simple i cos cilíndric',
@@ -140,7 +140,7 @@
       family: 'viento_metal',
       name: { es: 'Tuba', val: 'Tuba', en: 'Tuba' },
       info: {
-        es: 'El metal más grave de la sección de viento-métal',
+        es: 'El metal más grave de la sección de viento metal',
         val: 'El metall més greu de la secció de vent-metal',
         en: 'Lowest brass voice in the wind section'
       },
@@ -359,7 +359,7 @@
   function updateScoreboardHeading() {
     const text = window.i18n && typeof window.i18n.t === 'function'
       ? window.i18n.t('rankings.instrumentfamilies')
-      : 'Familias de instrusmentos';
+      : 'Familias de instrumentos';
     document.querySelectorAll('[data-scoreboard][data-heading-key="rankings.instrumentfamilies"]').forEach((el) => {
       el.setAttribute('data-heading', text);
     });

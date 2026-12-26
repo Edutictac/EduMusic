@@ -77,7 +77,7 @@
     },
     val: {
       'pianohero.title': 'Arcade Piano Hero',
-      'pianohero.subtitle': 'Prototip arcade: toca les notes que cauen per sumar combo, punts extra i aparèixer al rànquing.',
+      'pianohero.subtitle': 'Prototip arcade: toca les notes que cauen per a sumar combo i punts extra i aparéixer al rànquing.',
       'pianohero.playarea': 'Zona de joc Piano Hero',
       'pianohero.hud.score': 'Punts',
       'pianohero.hud.combo': 'Combo',
@@ -100,7 +100,7 @@
       'pianohero.instructions.step1': 'Prem «Inicia partida» i observa com cauen les notes pels carrils.',
       'pianohero.instructions.step2': 'Prem la tecla indicada (A, S, D, F, G, H, J, K, L o ;) quan el bloc entre en el rectangle de punts.',
       'pianohero.instructions.step3': 'A mesura que sumes punts desbloqueges nous carrils i el tempo puja.',
-      'pianohero.instructions.step4': 'Enllaça encerts per pujar el combo i multiplicar els punts.',
+      'pianohero.instructions.step4': 'Enllaça encerts per a pujar el combo i multiplicar els punts.',
       'pianohero.instructions.step5': 'Si falles o s\'escapa un bloc perds una vida. Amb 0 vides acaba la partida.',
       'pianohero.instructions.tip': 'En pantalles tàctils usa els botons de colors. El volum segueix els controls generals del so.',
       'pianohero.level.intro': 'Entrenament',
