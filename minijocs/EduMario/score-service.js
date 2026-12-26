@@ -24,13 +24,17 @@
       return sanitizeKey(rawKey) || 'default';
     },
 
-    async addEntry(board, entry) {
-      const gameId = this.buildKey(board);
-      const payload = {
-        game_id: gameId,
+    buildPayload(board, entry) {
+      return {
+        game_id: this.buildKey(board),
         name: normalizeInitials(entry && entry.name != null ? entry.name : '') || DEFAULT_INITIALS,
         score: Number(entry && entry.score != null ? entry.score : 0) || 0,
       };
+    },
+
+    // Devuelve 'sent', 'rejected' (la API no la aceptará nunca) o 'retry'.
+    async send(payload) {
+      const gameId = payload.game_id;
       try {
         const res = await fetch(`${this.apiBase}/scores`, {
           method: 'POST',
@@ -39,12 +43,12 @@
         });
         if (!res.ok) {
           debugLog('addEntry REST failed', res.status, gameId);
-          return false;
+          return res.status === 400 || res.status === 422 ? 'rejected' : 'retry';
         }
-        return true;
+        return 'sent';
       } catch (err) {
         console.warn('[ScoreService] REST addEntry failed', gameId, err);
-        return false;
+        return 'retry';
       }
     },
 
@@ -76,6 +80,56 @@
       } catch (err) {
         console.warn('[ScoreService] REST fetchEntries failed', gameId, period, err);
         return null;
+      }
+    },
+  };
+
+  // Puntuaciones que no han llegado al servidor (sin red, límite de peticiones...).
+  // Se guardan en el dispositivo y se reenvían la próxima vez que se consulta un ranking.
+  const PENDING_KEY = 'EduMúsic_rank_pending_v1';
+  const PENDING_MAX = 50;
+  const Pending = {
+    flushing: null,
+
+    load() {
+      try {
+        const list = JSON.parse(localStorage.getItem(PENDING_KEY));
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    },
+
+    save(list) {
+      try {
+        localStorage.setItem(PENDING_KEY, JSON.stringify(list.slice(-PENDING_MAX)));
+      } catch (_) {}
+    },
+
+    add(payload, ts) {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      this.save([...this.load(), { ...payload, ts, id }]);
+    },
+
+    forGame(gameId) {
+      return this.load()
+        .filter((item) => item && item.game_id === gameId)
+        .map(({ name, score, ts }) => ({ name, score, ts }));
+    },
+
+    // Un solo reenvío a la vez: varios marcadores se refrescan en paralelo.
+    flush() {
+      if (!this.flushing) {
+        this.flushing = this.sendAll().finally(() => { this.flushing = null; });
+      }
+      return this.flushing;
+    },
+
+    async sendAll() {
+      for (const { id, ts, ...payload } of this.load()) {
+        const result = await RestBackend.send(payload);
+        if (result === 'retry') return;
+        this.save(this.load().filter((item) => item.id !== id));
       }
     },
   };
@@ -674,16 +728,24 @@
       }
       
       // Save to the self-hosted leaderboard (all-time + weekly, server-side)
-      await RestBackend.addEntry(board, entry);
+      const payload = RestBackend.buildPayload(board, entry);
+      if (await RestBackend.send(payload) === 'retry') Pending.add(payload, entry.ts);
     },
 
     async loadEntries(board, period = 'all-time') {
       debugLog('loadEntries start', board.options.gameId, period);
+      await Pending.flush();
       const remote = await RestBackend.fetchEntries(board, period);
       if (Array.isArray(remote)) {
-        this.persistLocal(board, remote, period);
-        debugLog('loadEntries from remote', board.options.gameId, remote.length);
-        return remote;
+        const waiting = Pending.forGame(RestBackend.buildKey(board))
+          .filter((entry) => period !== 'weekly' || new Date(entry.ts) >= getWeekStart());
+        const entries = waiting.length
+          ? dedupeByInitialsSorted([...remote, ...waiting].sort(sortByScoreThenTs))
+            .slice(0, board.options.maxEntries || DEFAULT_MAX_ENTRIES)
+          : remote;
+        this.persistLocal(board, entries, period);
+        debugLog('loadEntries from remote', board.options.gameId, entries.length);
+        return entries;
       }
       const local = this.loadLocal(board, period);
       debugLog('loadEntries from local fallback', board.options.gameId, local.length);
