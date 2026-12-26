@@ -85,3 +85,33 @@ test('escuchar el objetivo suena sin coste y con espera entre pulsaciones', () =
   assert.deepEqual(played, ['piano-key12', 'piano-key12']);
   assert.equal(scene.score, 0);
 });
+
+test('las misiones cuentan lo suyo, premian con escudo y no dan puntos', () => {
+  const scene = createScene();
+  assert.match(scene.getMissionLabel(), /encerta Sol \(0\/3\)/);
+  scene.recordMissionEvent('correct', 2); // Mi no cuenta
+  scene.recordMissionEvent('correct', 4);
+  scene.recordMissionEvent('correct', 4);
+  assert.equal(scene.shieldCharges, 0);
+  assert.equal(scene.recordMissionEvent('correct', 4), true);
+  assert.equal(scene.shieldCharges, 1);
+  assert.equal(scene.score, 0);
+
+  for (let i = 0; i < 4; i += 1) scene.recordMissionEvent('correct', 2);
+  scene.recordMissionEvent('wrong');
+  assert.match(scene.getMissionLabel(), /5 encerts seguits \(0\/5\)/);
+  for (let i = 0; i < 5; i += 1) scene.recordMissionEvent('correct', 2);
+  assert.match(scene.getMissionLabel(), /xafa enemics \(0\/3\)/);
+});
+
+test('las misiones se repiten sin acabarse y se reinician con la partida', () => {
+  const scene = createScene();
+  for (let i = 0; i < 200; i += 1) {
+    scene.recordMissionEvent('correct', 4);
+    scene.recordMissionEvent('correct', 5);
+    scene.recordMissionEvent('stomp');
+  }
+  assert.doesNotMatch(scene.getMissionLabel(), /undefined|\{/);
+  scene.resetRunState();
+  assert.match(scene.getMissionLabel(), /encerta Sol \(0\/3\)/);
+});

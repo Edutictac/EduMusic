@@ -67,6 +67,18 @@ const STAR_INVINCIBLE_MS = 5000;
 const ADAPTIVE_WINDOW = 12; // nº de eventos recientes (acierto/fallo)
 const HINTS_DISABLE_SCORE = 100; // a partir de aquí se ocultan ayudas visuales
 
+// Misiones cortas, en orden. Al acabar la lista se repite desde MISSIONS_LOOP_FROM.
+// El premio es un escudo: no da puntos, así el ranking sigue siendo comparable.
+const MISSIONS = [
+    { kind: 'note', note: 4, goal: 3 }, // Sol
+    { kind: 'streak', goal: 5 },
+    { kind: 'stomp', goal: 3 },
+    { kind: 'note', note: 5, goal: 3 }, // La
+    { kind: 'streak', goal: 8 },
+    { kind: 'stomp', goal: 5 }
+];
+const MISSIONS_LOOP_FROM = 1;
+
 const LISTEN_COOLDOWN_MS = 1500; // «Escuchar objetivo»: espera entre pulsaciones
 
 const PIANO_KEY_SOUND_COOLDOWN_MS = 140;
@@ -105,6 +117,12 @@ const TRANSLATIONS = {
         controls: {
             jump: 'Saltar',
             listen: '♪ Escuchar (E)'
+        },
+        mission: {
+            note: 'Misión: acierta {note} ({done}/{goal})',
+            streak: 'Misión: {goal} aciertos seguidos ({done}/{goal})',
+            stomp: 'Misión: pisa enemigos ({done}/{goal})',
+            complete: '¡Misión cumplida! +1 escudo'
         },
         feedback: {
             correct: '¡Correcto!',
@@ -150,6 +168,12 @@ const TRANSLATIONS = {
             jump: 'Saltar',
             listen: '♪ Escolta (E)'
         },
+        mission: {
+            note: 'Missió: encerta {note} ({done}/{goal})',
+            streak: 'Missió: {goal} encerts seguits ({done}/{goal})',
+            stomp: 'Missió: xafa enemics ({done}/{goal})',
+            complete: 'Missió complida! +1 escut'
+        },
         feedback: {
             correct: 'Correcte!',
             tryAgain: 'Torna-ho a provar',
@@ -193,6 +217,12 @@ const TRANSLATIONS = {
         controls: {
             jump: 'Jump',
             listen: '♪ Listen (E)'
+        },
+        mission: {
+            note: 'Mission: hit {note} ({done}/{goal})',
+            streak: 'Mission: {goal} hits in a row ({done}/{goal})',
+            stomp: 'Mission: stomp enemies ({done}/{goal})',
+            complete: 'Mission complete! +1 shield'
         },
         feedback: {
             correct: 'Correct!',
@@ -247,6 +277,8 @@ class EduMarioScene extends Phaser.Scene {
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
         this.nextListenAt = 0;
+        this.missionIndex = 0;
+        this.missionProgress = 0;
         this.hitLock = false;
         this.touchLeft = false;
         this.touchRight = false;
@@ -423,6 +455,8 @@ class EduMarioScene extends Phaser.Scene {
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
         this.nextListenAt = 0;
+        this.missionIndex = 0;
+        this.missionProgress = 0;
         this.hitLock = false;
         this.touchLeft = false;
         this.touchRight = false;
@@ -678,6 +712,11 @@ class EduMarioScene extends Phaser.Scene {
             color: '#0f172a'
         });
 
+        this.missionText = this.add.text(staffX, 26, this.getMissionLabel(), {
+            fontSize: '16px',
+            color: '#0f172a'
+        }).setOrigin(0.5, 0.5);
+
         this.livesText = this.add.text(20, 40, this.t('hud.lives', { lives: this.lives }), {
             fontSize: '18px',
             color: '#0f172a'
@@ -740,6 +779,39 @@ class EduMarioScene extends Phaser.Scene {
         if (this.shieldText) {
             this.shieldText.setText(this.t('hud.shield', { charges: this.shieldCharges }));
         }
+    }
+
+    getMissionLabel() {
+        const mission = MISSIONS[this.missionIndex];
+        return this.t(`mission.${mission.kind}`, {
+            note: this.notes[mission.note],
+            done: this.missionProgress,
+            goal: mission.goal
+        });
+    }
+
+    // event: 'correct' (con la nota), 'wrong' o 'stomp'. Devuelve true si se completa la misión.
+    recordMissionEvent(event, noteIndex) {
+        const mission = MISSIONS[this.missionIndex];
+        if (mission.kind === 'streak' && event === 'wrong') {
+            this.missionProgress = 0;
+        } else if ((mission.kind === 'streak' && event === 'correct')
+            || (mission.kind === 'note' && event === 'correct' && noteIndex === mission.note)
+            || (mission.kind === 'stomp' && event === 'stomp')) {
+            this.missionProgress += 1;
+        }
+
+        const completed = this.missionProgress >= mission.goal;
+        if (completed) {
+            this.missionProgress = 0;
+            this.missionIndex = this.missionIndex + 1 < MISSIONS.length
+                ? this.missionIndex + 1
+                : MISSIONS_LOOP_FROM;
+            this.applyPowerUp('shield');
+            this.feedbackText?.setText(this.t('mission.complete'));
+        }
+        this.missionText?.setText(this.getMissionLabel());
+        return completed;
     }
 
     recordAdaptiveEvent(isCorrect) {
@@ -1782,6 +1854,7 @@ class EduMarioScene extends Phaser.Scene {
             player.setVelocityY(ENEMY_STOMP_BOUNCE);
             this.feedbackText.setText(this.t('feedback.stomp'));
             this.playStompSound();
+            this.recordMissionEvent('stomp');
             return;
         }
 
@@ -1890,6 +1963,7 @@ class EduMarioScene extends Phaser.Scene {
             this.maybeSpawnMilestoneEnemies();
             this.maybeSpawnRandomEnemies();
             this.maybeGrantExtraLives();
+            this.recordMissionEvent('correct', hitIndex);
             if (newNotes.length) {
                 this.celebrateNewNotes(newNotes);
                 this.pickNewTarget(newNotes); // la nota nueva se practica enseguida
@@ -1900,6 +1974,7 @@ class EduMarioScene extends Phaser.Scene {
             this.updateAdaptiveDifficulty();
         } else {
             this.recordAdaptiveEvent(false);
+            this.recordMissionEvent('wrong');
             this.attempts += 1;
             this.attemptsText.setText(this.t('hud.attempts', { attempts: this.attempts }));
             this.feedbackText.setText(this.t('feedback.tryAgain'));
