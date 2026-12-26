@@ -195,6 +195,17 @@ async function staleWhileRevalidate(request) {
   return Response.error();
 }
 
+// Página sin red: la copia guardada (aunque cambien los parámetros) o el aviso offline.
+async function offlineDocument(request) {
+  const cached = await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  const offline = await caches.match(OFFLINE_URL);
+  if (!offline) return Response.error();
+  // Se sirve en la URL pedida (html/..., minijocs/...): <base> mantiene sus rutas relativas.
+  const html = (await offline.text()).replace('<head>', `<head><base href="${self.registration.scope}">`);
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
@@ -259,18 +270,13 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE).then(c => c.put(request, copy));
           return resp;
         } catch {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const offline = await caches.match(OFFLINE_URL);
-          return offline || fetch(request);
+          return offlineDocument(request);
         }
       }
       // Sin red ni copia, staleWhileRevalidate devuelve un error de red (no lanza excepción).
       const response = await staleWhileRevalidate(request);
       if (response.type !== 'error') return response;
-      return (await caches.match(request, { ignoreSearch: true }))
-        || (await caches.match(OFFLINE_URL))
-        || response;
+      return offlineDocument(request);
     })());
     return;
   }
