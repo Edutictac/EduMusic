@@ -838,6 +838,8 @@
       piano.pressedAt[pitch] = performance.now();
     }
 
+    if (!state.running || state.paused || state.over) return;
+
     // Choose the leading (most advanced to the right) note still on screen
     let leadIndex = -1;
     let maxX = -Infinity;
