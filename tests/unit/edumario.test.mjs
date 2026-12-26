@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createStorage, runScript } from './load.mjs';
+
+// Carga la escena con un Phaser mínimo: aquí se prueba la lógica, no el dibujo.
+function load(globals = {}) {
+  return runScript('minijocs/EduMario/game.js', {
+    Phaser: {
+      Scene: class {},
+      Game: class {},
+      Scale: {},
+      Math: { Between: (min) => min, Clamp: (v, min, max) => Math.min(max, Math.max(min, v)) },
+    },
+    location: { search: '' },
+    navigator: { language: 'es-ES' },
+    ...globals,
+  }, 'window.api = { EduMarioScene, TRANSLATIONS, NOTE_LABELS };').api;
+}
+
+function createScene(globals) {
+  const { EduMarioScene } = load(globals);
+  const scene = new EduMarioScene();
+  scene.resetRunState();
+  scene.t = scene.createTranslator('ca');
+  return scene;
+}
+
+const leaves = (node, prefix = '') => Object.entries(node).flatMap(([key, value]) => (
+  typeof value === 'object' ? leaves(value, `${prefix}${key}.`) : [`${prefix}${key}`]
+)).sort();
+
+test('los tres idiomas tienen los mismos textos', () => {
+  const { TRANSLATIONS, NOTE_LABELS } = load();
+  for (const lang of ['ca', 'en']) {
+    assert.deepEqual(leaves(TRANSLATIONS[lang]), leaves(TRANSLATIONS.es));
+    assert.equal(NOTE_LABELS[lang].length, NOTE_LABELS.es.length);
+  }
+});
+
+test('usa el idioma elegido en EduMúsic aunque antes se jugara en otro', () => {
+  const scene = createScene({ localStorage: createStorage({ lang: 'val', 'edu-mario-lang': 'es' }) });
+  assert.equal(scene.getInitialLocale(), 'ca');
+});
+
+test('el multiplicador sube con la racha y tiene tope', () => {
+  const scene = createScene();
+  const seen = Array.from({ length: 10 }, () => { scene.bumpComboOnCorrect(); return scene.comboMultiplier; });
+  assert.deepEqual(seen, [1, 1, 2, 2, 3, 3, 4, 4, 4, 4]);
+  scene.resetCombo();
+  assert.equal(scene.comboMultiplier, 1);
+});
+
+test('la dificultad ayuda a quien falla y reta a quien acierta', () => {
+  const scene = createScene();
+  for (let i = 0; i < 6; i += 1) scene.recordAdaptiveEvent(false);
+  scene.updateAdaptiveDifficulty();
+  assert.equal(scene.adaptiveMode, 'assist');
+  for (let i = 0; i < 12; i += 1) { scene.recordAdaptiveEvent(true); scene.bumpComboOnCorrect(); }
+  scene.updateAdaptiveDifficulty();
+  assert.equal(scene.adaptiveMode, 'challenge');
+});
+
+test('las notas se desbloquean por puntos y nunca se pierden', () => {
+  const scene = createScene();
+  let previous = [];
+  for (let score = 0; score <= 120; score += 1) {
+    scene.score = score;
+    const allowed = Array.from(scene.getAllowedNoteIndices());
+    assert.ok(previous.every((note) => allowed.includes(note)), `se pierde una nota con ${score} puntos`);
+    previous = allowed;
+  }
+  assert.equal(previous.length, 11);
+});
