@@ -22,6 +22,7 @@ function createScene(globals) {
   const scene = new EduMarioScene();
   scene.resetRunState();
   scene.t = scene.createTranslator('ca');
+  scene.time = { now: 0, delayedCall() {} };
   return scene;
 }
 
