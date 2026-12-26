@@ -119,7 +119,7 @@ const TRANSLATIONS = {
             prompt: 'Introduce 3 letras o números (A-Z, 0-9):',
             saveHint: 'ENTER para guardar',
             saveHintTouch: 'Toca para escribir',
-            restartHint: 'Pulsa SPACE para reiniciar',
+            restartHint: 'Pulsa ESPACIO para reiniciar',
             restartHintTouch: 'Toca para reiniciar',
             emptyRanking: 'Ranking vacío'
         }
@@ -158,11 +158,11 @@ const TRANSLATIONS = {
         gameOver: {
             title: 'GAME OVER',
             score: 'Puntuació: {score}',
-            prompt: 'Introdueix 3 lletres o números (A-Z, 0-9):',
-            saveHint: 'ENTER per desar',
-            saveHintTouch: 'Toca per escriure',
-            restartHint: 'Prem ESPAI per reiniciar',
-            restartHintTouch: 'Toca per reiniciar',
+            prompt: 'Introduïx 3 lletres o números (A-Z, 0-9):',
+            saveHint: 'ENTER per a guardar',
+            saveHintTouch: 'Toca per a escriure',
+            restartHint: 'Prem ESPAI per a reiniciar',
+            restartHintTouch: 'Toca per a reiniciar',
             emptyRanking: 'Rànquing buit'
         }
     },
@@ -452,6 +452,7 @@ class EduMarioScene extends Phaser.Scene {
     setupI18n() {
         const locale = this.getInitialLocale();
         this.locale = locale;
+        document.documentElement.lang = locale;
         this.t = this.createTranslator(locale);
         this.notes = NOTE_LABELS[locale] || NOTE_LABELS.es;
         this.syncHelpOverlay();
@@ -508,16 +509,16 @@ class EduMarioScene extends Phaser.Scene {
                 return fromUrl;
             }
 
+            // El idioma elegido en EduMúsic (es/val/en) manda sobre el guardado aquí;
+            // si no, el juego se quedaría con el idioma de la primera partida.
+            const inherited = normalizeLocale(window.localStorage.getItem('lang'));
+            if (SUPPORTED_LOCALES.includes(inherited)) {
+                return inherited;
+            }
+
             const stored = normalizeLocale(window.localStorage.getItem('edu-mario-lang'));
             if (SUPPORTED_LOCALES.includes(stored)) {
                 return stored;
-            }
-
-            // Heredar idioma de EduMúsic si existe (es/val/en).
-            const inherited = normalizeLocale(window.localStorage.getItem('lang'));
-            if (SUPPORTED_LOCALES.includes(inherited)) {
-                window.localStorage.setItem('edu-mario-lang', inherited);
-                return inherited;
             }
 
             const nav = String(navigator.language || '').toLowerCase();
