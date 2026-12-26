@@ -754,8 +754,10 @@
     state.round = 0;
     state.userIndex = 0;
     state.accepting = false;
+    state.playing = true; // bloquea un segundo clic en Iniciar mientras arranca
     state.errors = 0;
     updateHud();
+    updateControls();
     setStatus('info', 'melody.status.ready', 'Pulsa Iniciar para escuchar la secuencia.');
     await delay(100);
     await nextRound();
@@ -859,7 +861,7 @@
       state.userIndex = 0;
       updateControls();
       setTimeout(() => {
-        playSequence();
+        if (!state.playing) playSequence();
       }, 800);
     }
   }
