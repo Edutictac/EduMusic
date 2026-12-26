@@ -114,7 +114,8 @@ const TRANSLATIONS = {
             extraLife: '+1 vida',
             shieldOn: '¡Escudo!',
             starOn: '¡Invencible!',
-            blocked: '¡Bloqueado!'
+            blocked: '¡Bloqueado!',
+            newNote: '¡Nueva nota: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -157,7 +158,8 @@ const TRANSLATIONS = {
             extraLife: '+1 vida',
             shieldOn: 'Escut!',
             starOn: 'Invencible!',
-            blocked: 'Bloquejat!'
+            blocked: 'Bloquejat!',
+            newNote: 'Nova nota: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -200,7 +202,8 @@ const TRANSLATIONS = {
             extraLife: '+1 life',
             shieldOn: 'Shield!',
             starOn: 'Invincible!',
-            blocked: 'Blocked!'
+            blocked: 'Blocked!',
+            newNote: 'New note: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -1785,8 +1788,33 @@ class EduMarioScene extends Phaser.Scene {
         this.handleEnemyHit(enemy);
     }
 
-    pickNewTarget() {
-        const allowed = this.getAllowedNoteIndices();
+    // Celebra las notas recién desbloqueadas: rótulo y sonido de cada una.
+    celebrateNewNotes(indices) {
+        indices.forEach((noteIndex, i) => {
+            this.time.delayedCall(350 + i * 450, () => this.playPianoNote(noteIndex));
+        });
+
+        const notes = indices.map((noteIndex) => this.notes[noteIndex]).join(', ');
+        const banner = this.add.text(GAME_WIDTH / 2, 235, this.t('feedback.newNote', { notes }), {
+            fontSize: '32px',
+            fontStyle: 'bold',
+            color: '#78350f',
+            backgroundColor: '#fde68a',
+            padding: { left: 18, right: 18, top: 8, bottom: 8 }
+        }).setOrigin(0.5).setDepth(30).setScale(0.6);
+        this.tweens.add({ targets: banner, scale: 1, duration: 260, ease: 'Back.easeOut' });
+        this.tweens.add({
+            targets: banner,
+            alpha: 0,
+            delay: 1900,
+            duration: 400,
+            onComplete: () => banner.destroy()
+        });
+    }
+
+    // candidates: notas entre las que elegir (por defecto, todas las desbloqueadas).
+    pickNewTarget(candidates = this.getAllowedNoteIndices()) {
+        const allowed = candidates;
         let next = allowed[Phaser.Math.Between(0, allowed.length - 1)];
         if (allowed.length > 1) {
             while (next === this.targetIndex) {
@@ -1846,7 +1874,9 @@ class EduMarioScene extends Phaser.Scene {
             this.recordAdaptiveEvent(true);
             this.bumpComboOnCorrect();
             const points = Math.max(1, Number(this.comboMultiplier) || 1);
+            const notesBefore = this.getAllowedNoteIndices();
             this.score += points;
+            const newNotes = this.getAllowedNoteIndices().filter((note) => !notesBefore.includes(note));
             this.scoreText.setText(this.t('hud.score', { score: this.score }));
             this.feedbackText.setText(this.t('feedback.correct'));
             this.playSuccessSound();
@@ -1860,7 +1890,12 @@ class EduMarioScene extends Phaser.Scene {
             this.maybeSpawnMilestoneEnemies();
             this.maybeSpawnRandomEnemies();
             this.maybeGrantExtraLives();
-            this.pickNewTarget();
+            if (newNotes.length) {
+                this.celebrateNewNotes(newNotes);
+                this.pickNewTarget(newNotes); // la nota nueva se practica enseguida
+            } else {
+                this.pickNewTarget();
+            }
 
             this.updateAdaptiveDifficulty();
         } else {
