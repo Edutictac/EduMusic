@@ -1387,12 +1387,11 @@ class EduMarioScene extends Phaser.Scene {
             }).setOrigin(0.5, 0.5);
         }
 
-        // Flecha de pista (se muestra solo en modo assist)
-        if (!this.hintArrow) {
-            this.hintArrow = this.add.triangle(0, 0, 0, 18, 10, 0, 20, 18, 0x2563eb, 0.9).setOrigin(0.5);
-            this.hintArrow.setDepth(20);
-            this.hintArrow.setVisible(false);
-        }
+        // Flecha de pista (se muestra solo en modo assist).
+        // Se crea en cada partida: Scene.restart() destruye la anterior.
+        this.hintArrow = this.add.triangle(0, 0, 0, 18, 10, 0, 20, 18, 0x2563eb, 0.9).setOrigin(0.5);
+        this.hintArrow.setDepth(20);
+        this.hintArrow.setVisible(false);
     }
 
     getPianoSoundKeyForNoteIndex(noteIndex) {
