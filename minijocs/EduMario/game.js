@@ -67,6 +67,8 @@ const STAR_INVINCIBLE_MS = 5000;
 const ADAPTIVE_WINDOW = 12; // nº de eventos recientes (acierto/fallo)
 const HINTS_DISABLE_SCORE = 100; // a partir de aquí se ocultan ayudas visuales
 
+const LISTEN_COOLDOWN_MS = 1500; // «Escuchar objetivo»: espera entre pulsaciones
+
 const PIANO_KEY_SOUND_COOLDOWN_MS = 140;
 // key05.ogg = Do grave. Mapeo diatónico (Do..Fa↑) sobre un piano cromático.
 const PIANO_SAMPLE_NUMBERS_BY_NOTE_INDEX = [5, 7, 9, 10, 12, 14, 16, 17, 19, 21, 22];
@@ -98,10 +100,11 @@ const TRANSLATIONS = {
         help: {
             toggle: 'ⓘ',
             title: '¿Cómo se puntúa?',
-            body: 'x1/x2/x3/x4: multiplica los puntos al acertar varias seguidas.\nIntentos: fallos al pulsar una nota incorrecta.\nVidas: golpes de enemigos.\nEscudo: bloquea un golpe.'
+            body: 'x1/x2/x3/x4: multiplica los puntos al acertar varias seguidas.\nIntentos: fallos al pulsar una nota incorrecta.\nVidas: golpes de enemigos.\nEscudo: bloquea un golpe.\nEscuchar (tecla E): hace sonar la nota objetivo.'
         },
         controls: {
-            jump: 'Saltar'
+            jump: 'Saltar',
+            listen: '♪ Escuchar (E)'
         },
         feedback: {
             correct: '¡Correcto!',
@@ -140,10 +143,11 @@ const TRANSLATIONS = {
         help: {
             toggle: 'ⓘ',
             title: 'Com es puntua?',
-            body: 'x1/x2/x3/x4: multiplica els punts en encadenar encerts.\nIntents: fallades en tocar una nota incorrecta.\nVides: colps d\'enemics.\nEscut: bloqueja un colp.'
+            body: 'x1/x2/x3/x4: multiplica els punts en encadenar encerts.\nIntents: fallades en tocar una nota incorrecta.\nVides: colps d\'enemics.\nEscut: bloqueja un colp.\nEscolta (tecla E): fa sonar la nota objectiu.'
         },
         controls: {
-            jump: 'Saltar'
+            jump: 'Saltar',
+            listen: '♪ Escolta (E)'
         },
         feedback: {
             correct: 'Correcte!',
@@ -182,10 +186,11 @@ const TRANSLATIONS = {
         help: {
             toggle: 'ⓘ',
             title: 'How scoring works',
-            body: 'x1/x2/x3/x4: multiplies points for consecutive correct hits.\nAttempts: mistakes when pressing the wrong note.\nLives: enemy hits.\nShield: blocks one hit.'
+            body: 'x1/x2/x3/x4: multiplies points for consecutive correct hits.\nAttempts: mistakes when pressing the wrong note.\nLives: enemy hits.\nShield: blocks one hit.\nListen (E key): plays the target note.'
         },
         controls: {
-            jump: 'Jump'
+            jump: 'Jump',
+            listen: '♪ Listen (E)'
         },
         feedback: {
             correct: 'Correct!',
@@ -238,6 +243,7 @@ class EduMarioScene extends Phaser.Scene {
         this.nextLifeMilestone = 50;
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
+        this.nextListenAt = 0;
         this.hitLock = false;
         this.touchLeft = false;
         this.touchRight = false;
@@ -413,6 +419,7 @@ class EduMarioScene extends Phaser.Scene {
         this.nextLifeMilestone = 50;
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
+        this.nextListenAt = 0;
         this.hitLock = false;
         this.touchLeft = false;
         this.touchRight = false;
@@ -1404,6 +1411,26 @@ class EduMarioScene extends Phaser.Scene {
         return `piano-key${padded}`;
     }
 
+    playPianoNote(noteIndex) {
+        const soundKey = this.getPianoSoundKeyForNoteIndex(noteIndex);
+        if (soundKey) {
+            this.sound?.play(soundKey, { volume: 0.35 });
+        }
+    }
+
+    // Pista musical: hace sonar la nota objetivo, sin restar puntos.
+    playTargetNote() {
+        const now = this.time?.now ?? Date.now();
+        if (this.isGameOver || now < this.nextListenAt) {
+            return false;
+        }
+        this.nextListenAt = now + LISTEN_COOLDOWN_MS;
+        this.playPianoNote(this.targetIndex);
+        this.listenButton?.setAlpha(0.5);
+        this.time?.delayedCall(LISTEN_COOLDOWN_MS, () => this.listenButton?.setAlpha(1));
+        return true;
+    }
+
     playPianoKeyForSprite(keySprite) {
         const soundKey = keySprite.getData('pianoSoundKey');
         if (!soundKey) {
@@ -1485,6 +1512,15 @@ class EduMarioScene extends Phaser.Scene {
         this.cursors = this.input.keyboard.createCursorKeys();
         this.jumpKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
         this.input.addPointer(2);
+
+        this.listenButton = this.add.text(GAME_WIDTH - 110, 110, this.t('controls.listen'), {
+            fontSize: '18px',
+            color: '#f8fafc',
+            backgroundColor: '#1d4ed8',
+            padding: { left: 12, right: 12, top: 10, bottom: 10 }
+        }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+        this.listenButton.on('pointerdown', () => this.playTargetNote());
+        this.input.keyboard.on('keydown-E', () => this.playTargetNote());
 
     // Controles táctiles: botones más separados y alargados para mejorar la precisión.
     const buttonHeight = 44;
@@ -2079,4 +2115,5 @@ const config = {
     scene: [EduMarioScene]
 };
 
-new Phaser.Game(config);
+// Accesible para depurar y para las pruebas.
+window.eduMarioGame = new Phaser.Game(config);

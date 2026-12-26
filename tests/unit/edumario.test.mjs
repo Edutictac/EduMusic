@@ -71,3 +71,17 @@ test('las notas se desbloquean por puntos y nunca se pierden', () => {
   }
   assert.equal(previous.length, 11);
 });
+
+test('escuchar el objetivo suena sin coste y con espera entre pulsaciones', () => {
+  const scene = createScene();
+  const played = [];
+  scene.sound = { play: (key) => played.push(key) };
+  scene.time = { now: 5000, delayedCall() {} };
+  scene.targetIndex = 4; // Sol
+  assert.equal(scene.playTargetNote(), true);
+  assert.equal(scene.playTargetNote(), false);
+  scene.time.now += 1500;
+  assert.equal(scene.playTargetNote(), true);
+  assert.deepEqual(played, ['piano-key12', 'piano-key12']);
+  assert.equal(scene.score, 0);
+});
