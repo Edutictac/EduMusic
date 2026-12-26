@@ -187,6 +187,7 @@
     total: 0,
     correct: 0,
     streak: 0,
+    runBest: 0, // mejor racha de esta partida: es la que va al ranking
     bestStreak: Number(localStorage.getItem(STORAGE_KEY) || 0),
     lives: 3,
     over: false,
@@ -307,7 +308,7 @@
     if (window.GameOverOverlay && typeof window.GameOverOverlay.show === 'function') {
       window.GameOverOverlay.show({
         gameId: 'instrument-families',
-        score: state.bestStreak,
+        score: state.runBest,
         onRetry: () => {
           resetToStart();
           if (window.GameOverOverlay && typeof window.GameOverOverlay.hide === 'function') {
@@ -322,6 +323,7 @@
     state.total = 0;
     state.correct = 0;
     state.streak = 0;
+    state.runBest = 0;
     state.lives = 3;
     state.over = false;
     setInteraction(true);
@@ -364,6 +366,7 @@
   }
 
   function storeHighScore() {
+    state.runBest = Math.max(state.runBest, state.streak);
     if (state.streak > state.bestStreak) {
       state.bestStreak = state.streak;
       localStorage.setItem(STORAGE_KEY, String(state.bestStreak));
@@ -394,6 +397,7 @@
       button.classList.add('wrong');
       refs.feedback.textContent = window.i18n ? window.i18n.t(FEEDBACK_KEYS.wrong) : 'Inténtalo otra vez';
       if (state.lives <= 0) {
+        updateStats();
         showGameOver();
         return;
       }
