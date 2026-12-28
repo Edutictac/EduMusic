@@ -4,29 +4,30 @@ import { test, expect, createFakeApi } from './helpers.mjs';
 const fixRandom = (page) => page.addInitScript(() => { Math.random = () => 0; });
 const overlay = (page) => page.locator('.gameover-overlay');
 
-// Pulsa la tecla cada poco hasta que se cumple la condición; sin notas en pantalla no pasa nada.
-async function pressUntil(page, key, done) {
-  await expect.poll(async () => {
-    if (await done()) return true;
+// Con el reloj de la página parado, deja salir otra nota (una cada 1040 ms como mucho) y toca.
+// Así el resultado no depende de la velocidad de la máquina.
+const nextNote = (page) => page.clock.runFor(1100);
+async function play(page, ...keys) {
+  for (const key of keys) {
+    await nextNote(page);
     await page.keyboard.press(key);
-    return done();
-  }, { intervals: [150], timeout: 10_000 }).toBe(true);
+  }
 }
 
 test.describe('Atrapa Notes (Sol i Mi)', () => {
-  const scoreIs = (page, n) => async () => (await page.locator('#score').textContent()) === `Punts: ${n}`;
-  const isOver = (page) => () => overlay(page).evaluateAll((els) => els.some((el) => el.classList.contains('is-visible')));
-
   test.beforeEach(async ({ page }) => {
     await fixRandom(page);
+    await page.clock.install();
     await page.goto('/html/solmi.html');
+    await page.clock.pauseAt(Date.now() + 60_000);
     await page.locator('#speedSelect').selectOption('fast');
     await page.locator('#startBtn').click();
-    await pressUntil(page, 'm', scoreIs(page, 1));
+    await play(page, 'm');
+    await expect(page.locator('#score')).toHaveText('Punts: 1');
   });
 
   test('no cuenta en pausa y se puede volver a jugar', async ({ page }) => {
-    await page.waitForTimeout(1300); // deja salir otra nota (una cada 1040 ms como mucho)
+    await nextNote(page);
     await page.keyboard.press('p');
     await page.keyboard.press('m');
     await page.keyboard.press('s');
@@ -34,15 +35,18 @@ test.describe('Atrapa Notes (Sol i Mi)', () => {
     await expect(page.locator('#lives')).toHaveText('Vides: 3');
 
     await page.keyboard.press('p');
-    await pressUntil(page, 's', isOver(page));
+    await play(page, 's', 's', 's');
+    await page.clock.runFor(100); // el aviso de final aparece en el fotograma siguiente
     await overlay(page).locator('[data-action="retry"]').click();
     await expect(page.locator('#score')).toHaveText('Punts: 0');
     await expect(page.locator('#lives')).toHaveText('Vides: 3');
-    await pressUntil(page, 'm', scoreIs(page, 1));
+    await play(page, 'm');
+    await expect(page.locator('#score')).toHaveText('Punts: 1');
   });
 
   test('guarda las iniciales en el ranking', async ({ page, api }) => {
-    await pressUntil(page, 's', isOver(page));
+    await play(page, 's', 's', 's');
+    await page.clock.runFor(100); // el aviso de final aparece en el fotograma siguiente
     await overlay(page).locator('#gameoverName').fill('ana');
     await overlay(page).locator('[data-action="save"]').click();
     await expect(overlay(page)).not.toHaveClass(/is-visible/);
