@@ -44,7 +44,7 @@
       'game.instruments.gameover.title': 'Joc acabat',
       'game.instruments.gameover.message': 'Has perdut totes les vides. La teua millor ratxa ha sigut',
       'game.instruments.button.restart': 'Reiniciar joc',
-      'game.instruments.button.next': 'Siguiente instrument',
+      'game.instruments.button.next': 'Instrument següent',
       'game.instruments.feedback.correct': 'Perfecte! Continua així.',
       'game.instruments.feedback.wrong': 'Quasi, prova un altre botó.'
     },
