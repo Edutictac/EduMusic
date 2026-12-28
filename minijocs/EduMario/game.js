@@ -125,7 +125,7 @@ const TRANSLATIONS = {
             note: 'Misión: acierta {note} ({done}/{goal})',
             streak: 'Misión: {goal} aciertos seguidos ({done}/{goal})',
             stomp: 'Misión: pisa enemigos ({done}/{goal})',
-            complete: '¡Misión cumplida! +1 escudo'
+            complete: '¡Misión cumplida! Tienes escudo'
         },
         feedback: {
             correct: '¡Correcto!',
@@ -136,7 +136,8 @@ const TRANSLATIONS = {
             shieldOn: '¡Escudo!',
             starOn: '¡Invencible!',
             blocked: '¡Bloqueado!',
-            newNote: '¡Nueva nota: {notes}!'
+            newNote: '¡Nueva nota: {notes}!',
+            newNotes: '¡Nuevas notas: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -175,7 +176,7 @@ const TRANSLATIONS = {
             note: 'Missió: encerta {note} ({done}/{goal})',
             streak: 'Missió: {goal} encerts seguits ({done}/{goal})',
             stomp: 'Missió: xafa enemics ({done}/{goal})',
-            complete: 'Missió complida! +1 escut'
+            complete: 'Missió complida! Tens escut'
         },
         feedback: {
             correct: 'Correcte!',
@@ -186,7 +187,8 @@ const TRANSLATIONS = {
             shieldOn: 'Escut!',
             starOn: 'Invencible!',
             blocked: 'Bloquejat!',
-            newNote: 'Nova nota: {notes}!'
+            newNote: 'Nova nota: {notes}!',
+            newNotes: 'Noves notes: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -225,7 +227,7 @@ const TRANSLATIONS = {
             note: 'Mission: hit {note} ({done}/{goal})',
             streak: 'Mission: {goal} hits in a row ({done}/{goal})',
             stomp: 'Mission: stomp enemies ({done}/{goal})',
-            complete: 'Mission complete! +1 shield'
+            complete: 'Mission complete! Shield ready'
         },
         feedback: {
             correct: 'Correct!',
@@ -236,7 +238,8 @@ const TRANSLATIONS = {
             shieldOn: 'Shield!',
             starOn: 'Invincible!',
             blocked: 'Blocked!',
-            newNote: 'New note: {notes}!'
+            newNote: 'New note: {notes}!',
+            newNotes: 'New notes: {notes}!'
         },
         gameOver: {
             title: 'GAME OVER',
@@ -1871,7 +1874,8 @@ class EduMarioScene extends Phaser.Scene {
         });
 
         const notes = indices.map((noteIndex) => this.notes[noteIndex]).join(', ');
-        const banner = this.add.text(GAME_WIDTH / 2, 235, this.t('feedback.newNote', { notes }), {
+        const key = indices.length > 1 ? 'feedback.newNotes' : 'feedback.newNote';
+        const banner = this.add.text(GAME_WIDTH / 2, 235, this.t(key, { notes }), {
             fontSize: '32px',
             fontStyle: 'bold',
             color: '#78350f',
