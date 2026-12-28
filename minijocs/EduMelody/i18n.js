@@ -199,11 +199,11 @@
       installApp: 'Instal·lar app',
       helpIntro: 'Crea melodies fent clic a la graella.',
       helpStep1: 'Fes clic en una cel·la per a activar una nota.',
-      helpStep2: 'Fes clic de nou per allargar-la (fins a 4 polsos). El color canvia segons la durada.',
+      helpStep2: 'Fes clic de nou per a allargar-la (fins a 4 polsos). El color canvia segons la durada.',
       helpStep3: 'Després de la durada màxima, el següent clic esborra la nota.',
       helpStep4: 'Fes servir Play per a reproduir/pausar i ajusta tempo, tonalitat i escala.',
-      helpStep5: 'Canvia d’instrument quan vulguis; els SoundFonts es carreguen en línia.',
-      helpStep6: 'Exporta el patró a WAV quan estigui llest.',
+      helpStep5: 'Canvia d’instrument quan vulgues; els SoundFonts es carreguen en línia.',
+      helpStep6: 'Exporta el patró a WAV quan estiga llest.',
       helpShortcutsTitle: 'Dreceres',
       helpShortcutSpace: 'Reproduir/Pausar'
     }
