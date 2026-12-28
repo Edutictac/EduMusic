@@ -1922,12 +1922,15 @@ class EduMarioScene extends Phaser.Scene {
         const now = this.time.now;
         const lastContact = key.getData('lastContactAt') ?? -Infinity;
         key.setData('lastContactAt', now);
-        if (now - lastContact < KEY_CONTACT_GAP_MS) {
+        if (now - lastContact >= KEY_CONTACT_GAP_MS) {
+            key.setData('contactResolved', false);
+            // Sonido de la tecla al tocarla (con cooldown para evitar spam).
+            this.playPianoKeyForSprite(key);
+        }
+        // Cada contacto cuenta una vez, aunque empiece durante el bloqueo de la tecla anterior.
+        if (key.getData('contactResolved')) {
             return;
         }
-
-        // Sonido de la tecla siempre que se toque (con cooldown para evitar spam).
-        this.playPianoKeyForSprite(key);
 
         if (now < this.keyResolveLockUntil) {
             return;
@@ -1950,6 +1953,7 @@ class EduMarioScene extends Phaser.Scene {
         }
 
         this.keyResolveLockUntil = now + 220;
+        key.setData('contactResolved', true);
 
         const hitIndex = key.getData('noteIndex');
         if (hitIndex === this.targetIndex) {

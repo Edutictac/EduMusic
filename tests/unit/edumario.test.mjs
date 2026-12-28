@@ -116,3 +116,38 @@ test('las misiones se repiten sin acabarse y se reinician con la partida', () =>
   scene.resetRunState();
   assert.match(scene.getMissionLabel(), /encerta Sol \(0\/3\)/);
 });
+
+test('cada contacto con una tecla cuenta una vez, también si empieza tras otro acierto', () => {
+  const scene = createScene();
+  const noop = () => {};
+  const text = { setText: noop };
+  Object.assign(scene, {
+    scoreText: text, attemptsText: text, feedbackText: text,
+    playPianoKeyForSprite: noop, playSuccessSound: noop, playErrorSound: noop,
+    maybeUpdateBackgroundByScore: noop, spawnEnemy: noop,
+  });
+  scene.pickNewTarget = () => { scene.targetIndex = scene.targetIndex === 4 ? 2 : 4; };
+  const createKey = (noteIndex) => {
+    const data = { noteIndex };
+    return {
+      body: { top: 299, bottom: 321 },
+      getData: (name) => data[name],
+      setData: (name, value) => { data[name] = value; },
+      setTint: noop, clearTint: noop,
+    };
+  };
+  const player = { body: { touching: { down: true }, top: 271, bottom: 299 } };
+  const stand = (key, from, to) => {
+    for (scene.time.now = from; scene.time.now <= to; scene.time.now += 16) scene.handleKeyHit(player, key);
+  };
+  const [mi, sol] = [createKey(2), createKey(4)];
+  scene.targetIndex = 4;
+
+  stand(sol, 1000, 1100);
+  assert.equal(scene.score, 1);
+  stand(mi, 1160, 2000); // llega con el bloqueo de 220 ms aún activo
+  assert.equal(scene.score, 2);
+  assert.equal(scene.attempts, 0); // seguir de pie no es un fallo
+  stand(mi, 3000, 3500);
+  assert.equal(scene.attempts, 1);
+});
