@@ -55,7 +55,7 @@
       'compas.feedback.empty': 'Afig fitxes al compàs per a començar.',
       'compas.feedback.perfect': 'Molt bé! Has completat el compàs.',
       'compas.feedback.tooMuch': 'T\'has passat de temps. Lleva alguna fitxa.',
-      'compas.feedback.missing': 'Encara falten temps per completar.'
+      'compas.feedback.missing': 'Encara falten temps per a completar.'
     },
     en: {
       'compas.title': 'Time Signature Puzzle',

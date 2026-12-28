@@ -141,7 +141,7 @@
       name: { es: 'Tuba', val: 'Tuba', en: 'Tuba' },
       info: {
         es: 'El metal más grave de la sección de viento metal',
-        val: 'El metall més greu de la secció de vent-metal',
+        val: 'El metall més greu de la secció de vent-metall',
         en: 'Lowest brass voice in the wind section'
       },
       imagePath: '../assets/image/orquesta/tuba.jpg'

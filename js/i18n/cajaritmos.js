@@ -77,9 +77,9 @@
       'cajaritmos.theory.howto.title': 'Instruccions',
       'cajaritmos.theory.howto.1': 'Tria un <strong>compàs</strong> (2/4, 3/4, 4/4, 6/8).',
       'cajaritmos.theory.howto.2': 'Ajusta el <strong>tempo</strong> (BPM).',
-      'cajaritmos.theory.howto.3': 'Toca les cel·les per activar/desactivar colps.',
+      'cajaritmos.theory.howto.3': 'Toca les cel·les per a activar/desactivar colps.',
       'cajaritmos.theory.howto.4': 'Les cel·les amb marca inferior indiquen temps/accent.',
-      'cajaritmos.theory.howto.5': 'Prova els <strong>exemples</strong> per començar ràpid.',
+      'cajaritmos.theory.howto.5': 'Prova els <strong>exemples</strong> per a començar ràpidament.',
 
       'cajaritmos.controls.tempo': 'Tempo',
       'cajaritmos.controls.meter': 'Compàs',
