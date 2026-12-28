@@ -81,8 +81,9 @@ const MISSIONS_LOOP_FROM = 1;
 
 const LISTEN_COOLDOWN_MS = 1500; // «Escuchar objetivo»: espera entre pulsaciones
 
-// Contactos más seguidos que esto son el mismo: el personaje sigue de pie en la tecla.
-const KEY_CONTACT_GAP_MS = 150;
+// De pie en la tecla hay contacto en cada paso de físicas; el salto más corto deja 14 sin él.
+// Se cuenta en pasos y no en ms para que una pausa del navegador no parezca otro contacto.
+const KEY_CONTACT_GAP_STEPS = 5;
 
 const PIANO_KEY_SOUND_COOLDOWN_MS = 140;
 // key05.ogg = Do grave. Mapeo diatónico (Do..Fa↑) sobre un piano cromático.
@@ -282,6 +283,7 @@ class EduMarioScene extends Phaser.Scene {
         this.nextLifeMilestone = 50;
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
+        this.physicsSteps = 0;
         this.nextListenAt = 0;
         this.missionIndex = 0;
         this.missionProgress = 0;
@@ -460,6 +462,7 @@ class EduMarioScene extends Phaser.Scene {
         this.nextLifeMilestone = 50;
         this.nextRandomEnemyAt = 0;
         this.keyResolveLockUntil = 0;
+        this.physicsSteps = 0;
         this.nextListenAt = 0;
         this.missionIndex = 0;
         this.missionProgress = 0;
@@ -1738,6 +1741,7 @@ class EduMarioScene extends Phaser.Scene {
     }
 
     createColliders() {
+        this.physics.world.on('worldstep', () => { this.physicsSteps += 1; });
         this.physics.add.collider(this.player, this.ground);
         this.physics.add.collider(this.player, this.keys, this.handleKeyHit, null, this);
 
@@ -1924,9 +1928,9 @@ class EduMarioScene extends Phaser.Scene {
 
     handleKeyHit(player, key) {
         const now = this.time.now;
-        const lastContact = key.getData('lastContactAt') ?? -Infinity;
-        key.setData('lastContactAt', now);
-        if (now - lastContact >= KEY_CONTACT_GAP_MS) {
+        const lastContact = key.getData('lastContactStep') ?? -Infinity;
+        key.setData('lastContactStep', this.physicsSteps);
+        if (this.physicsSteps - lastContact > KEY_CONTACT_GAP_STEPS) {
             key.setData('contactResolved', false);
             // Sonido de la tecla al tocarla (con cooldown para evitar spam).
             this.playPianoKeyForSprite(key);

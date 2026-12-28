@@ -138,7 +138,11 @@ test('cada contacto con una tecla cuenta una vez, también si empieza tras otro 
   };
   const player = { body: { touching: { down: true }, top: 271, bottom: 299 } };
   const stand = (key, from, to) => {
-    for (scene.time.now = from; scene.time.now <= to; scene.time.now += 16) scene.handleKeyHit(player, key);
+    scene.physicsSteps += Math.round((from - scene.time.now) / 16); // en el aire desde el contacto anterior
+    for (scene.time.now = from; scene.time.now <= to; scene.time.now += 16) {
+      scene.handleKeyHit(player, key);
+      scene.physicsSteps += 1;
+    }
   };
   const [mi, sol] = [createKey(2), createKey(4)];
   scene.targetIndex = 4;
@@ -148,6 +152,9 @@ test('cada contacto con una tecla cuenta una vez, también si empieza tras otro 
   stand(mi, 1160, 2000); // llega con el bloqueo de 220 ms aún activo
   assert.equal(scene.score, 2);
   assert.equal(scene.attempts, 0); // seguir de pie no es un fallo
-  stand(mi, 3000, 3500);
+  scene.time.now += 1000; // el navegador se para, pero las físicas también
+  scene.handleKeyHit(player, mi);
+  assert.equal(scene.attempts, 0);
+  stand(mi, 4000, 4500);
   assert.equal(scene.attempts, 1);
 });
